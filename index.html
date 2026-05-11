@@ -1,274 +1,286 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FastBill - India No. 1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
+    <!-- External Libraries -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
     <style>
-        :root { --primary: #ff5500; }
-        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background: #f3f4f6; margin: 0; padding: 0; }
-
-        .settings-bar { background: #111; color: white; padding: 12px; display: flex; justify-content: center; align-items: center; gap: 15px; position: sticky; top: 0; z-index: 1000; font-size: 13px; }
-        .color-dot { border: 2px solid white; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; padding: 0; }
-
-        /* Invoice Sheet Layout */
-        #billSheet {
-            background: white; width: 100%; max-width: 800px;
-            margin: 0 auto; padding: 40px; 
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            overflow: visible;
+        :root {
+            --blue: #0062ff;
+            --white: #ffffff;
+            --red-border: #ff0000;
+            --glass: rgba(255, 255, 255, 0.85);
         }
 
-        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; }
-        .logo-box { width: 90px; height: 90px; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; background: #fafafa; }
-        .logo-box img { width: 100%; height: 100%; object-fit: contain; }
-        .logo-box input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: 0.3s ease; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow-x: hidden; background: var(--white); }
 
-        .shop-info input { border: none; font-size: 24px; font-weight: 800; width: 100%; outline: none; color: var(--primary); background: transparent; }
-        .shop-info p { font-size: 12px; margin: 4px 0; color: #444; display: flex; align-items: center; gap: 6px; }
-        .shop-info p input { font-size: 12px; font-weight: 400; width: 100%; border: none; outline: none; background: transparent; }
+        /* --- 1. VIDEO SPLASH SCREEN --- */
+        #splash {
+            position: fixed; width: 100%; height: 100%; background: #000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10000;
+        }
+        #splashVideo {
+            width: 100%; height: 100%; object-fit: cover; position: absolute; top:0; left:0;
+        }
+        .splash-overlay {
+            position: relative; z-index: 10001; text-align: center; margin-top: 60vh;
+            background: rgba(0,0,0,0.4); padding: 20px; border-radius: 20px; backdrop-filter: blur(5px);
+        }
+        
+        .animate-name {
+            font-size: 34px; font-weight: 900;
+            background: linear-gradient(90deg, #0062ff, #ffffff, #0062ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShine 3s infinite linear;
+            background-size: 200% auto;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        @keyframes textShine { to { background-position: 200% center; } }
+        .made-in { margin-top: 5px; font-size: 12px; font-weight: 800; color: #fff; letter-spacing: 5px; }
 
-        .app-branding { text-align: right; }
-        .app-branding h1 { margin: 0; color: var(--primary); font-size: 32px; font-weight: 900; }
-        .app-branding span { font-size: 10px; color: #666; font-weight: 600; text-transform: uppercase; }
+        /* --- 2. LOGIN SCREEN --- */
+        #login-screen { position: fixed; width: 100%; height: 100%; background: linear-gradient(135deg, var(--blue), #fff); display: none; align-items: center; justify-content: center; z-index: 9999; }
+        .login-box { width: 90%; max-width: 400px; text-align: center; padding: 40px 25px; border-radius: 35px; background: var(--glass); border: 2px solid var(--red-border); box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
 
-        .bill-details { display: flex; justify-content: space-between; margin-top: 30px; border-top: 2px solid #f3f4f6; padding-top: 20px; gap: 20px; }
-        .bill-to h4 { color: var(--primary); margin: 0 0 5px 0; font-size: 13px; text-transform: uppercase; }
-        .bill-to input { border: none; font-size: 18px; font-weight: 700; width: 100%; outline: none; }
-        .bill-to textarea { border: none; font-size: 13px; width: 100%; outline: none; resize: none; color: #555; margin-top: 5px; }
+        /* --- 3. SETUP SCREEN --- */
+        #setup-screen { position: fixed; width: 100%; height: 100%; background: #fff; display: none; padding: 25px; z-index: 9998; overflow-y: auto; }
+        .setup-card { max-width: 450px; margin: auto; border: 2px solid var(--red-border); padding: 25px; border-radius: 25px; background: #fdfdfd; }
 
-        .meta-info { text-align: right; font-size: 13px; }
-        .meta-row { margin-bottom: 8px; font-weight: 600; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
-        .meta-row input { border: 1px solid #ddd; padding: 4px; width: 110px; text-align: right; border-radius: 5px; font-size: 13px; }
+        /* --- MAIN APP UI (Dual Tone Blue & White) --- */
+        #main-app { display: none; min-height: 100%; background: linear-gradient(180deg, var(--blue) 0%, var(--white) 100%); background-attachment: fixed; padding-bottom: 150px; }
+        header { padding: 20px; color: white; display: flex; justify-content: space-between; align-items: center; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 30px; }
-        th { background: var(--primary); color: white; padding: 12px; text-align: left; font-size: 13px; text-transform: uppercase; }
-        td { padding: 14px 10px; border-bottom: 1px solid #f0f0f0; }
-        .item-input { border: none; width: 100%; background: transparent; font-size: 14px; outline: none; }
-
-        .summary-area { margin-top: 40px; display: flex; flex-direction: column; align-items: flex-end; width: 100%; }
-        .sum-line { width: 280px; display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 15px; }
-        .balance-box { background: var(--primary); color: white; width: 280px; padding: 15px; border-radius: 8px; margin-top: 10px; display: flex; justify-content: space-between; font-weight: 800; font-size: 20px; }
-
-        .sig-area { margin-top: 60px; text-align: right; }
-        .sig-box { width: 160px; height: 80px; border-bottom: 2px solid #333; margin-left: auto; position: relative; display: flex; align-items: center; justify-content: center; }
-        .sig-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
-        .sig-box input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
-
-        /* Mobile Controls */
-        .controls { position: fixed; bottom: 0; width: 100%; max-width: 800px; background: white; padding: 15px; display: flex; gap: 10px; box-shadow: 0 -5px 15px rgba(0,0,0,0.1); z-index: 1001; }
-        .btn { flex: 1; padding: 15px; border: none; border-radius: 12px; color: white; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; text-decoration: none; }
-        .btn-pdf { background: #e11d48; }
-        .btn-wa { background: #22c55e; }
-        .btn-add { background: #374151; color: white; width: 100%; border: none; padding: 12px; border-radius: 8px; margin-top: 15px; font-weight: 700; cursor: pointer; }
-
-        @media (max-width: 600px) {
-            #billSheet { padding: 20px; margin-bottom: 100px; }
-            .bill-details { flex-direction: column; }
-            .meta-info { text-align: left; }
-            .meta-row { justify-content: flex-start; }
-            .summary-area { align-items: flex-start; }
+        .glass-card {
+            background: var(--glass); backdrop-filter: blur(20px);
+            border: 1.5px solid var(--red-border); /* Red Border on Cards */
+            border-radius: 25px; padding: 20px; margin: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
         }
 
-        /* Essential for PDF Generation */
-        .no-print { display: none !important; }
+        .input-pill { background: white; border: 1px solid #d1d5db; border-radius: 12px; padding: 12px; width: 100%; font-weight: 700; outline: none; margin-bottom: 10px; color: #333; }
+        .input-pill:focus { border-color: var(--blue); box-shadow: 0 0 10px rgba(0,98,255,0.2); }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; margin-top: 15px; border-radius: 15px; border: 1px solid #eee; }
+        table { width: 100%; border-collapse: collapse; min-width: 450px; background: #fff; }
+        th { background: #f8fafc; color: #444; padding: 12px; border-bottom: 2px solid var(--blue); font-size: 11px; text-transform: uppercase; }
+        td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; font-weight: 600; }
+
+        /* Action Buttons */
+        .footer-actions { position: fixed; bottom: 80px; left: 0; width: 100%; display: flex; gap: 10px; padding: 0 15px; z-index: 1000; }
+        .btn-slim { flex: 1; height: 45px; border-radius: 50px; border: none; color: white; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .btn-pdf { background: #E63946; }
+        .btn-wa { background: #25D366; }
+
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 75px; background: white; display: flex; border-top: 1px solid #eee; z-index: 1001; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; }
+        .nav-item.active { color: var(--blue); }
+
+        .no-print { display: block; }
+        @media print { .no-print { display: none !important; } .glass-card { border: none !important; box-shadow: none !important; margin: 0; padding: 0; } }
     </style>
 </head>
 <body>
 
-<div class="settings-bar" id="noPrintSettings">
-    Color: <input type="color" id="themeInp" class="color-dot" value="#ff5500" oninput="updateColor(this.value)">
-    &nbsp; | FastBill India No. 1
-</div>
+    <!-- 1. SPLASH SCREEN (GOOGLE DRIVE VIDEO) -->
+    <div id="splash">
+        <!-- Direct Download link for Google Drive Video -->
+        <video id="splashVideo" autoplay muted playsinline>
+            <source src="https://drive.google.com/uc?export=download&id=1iiNKSHjyASZ9eLBknZ7ZESZM2YUWi5OF" type="video/mp4">
+        </video>
+        <div class="splash-overlay">
+            <div class="animate-name">ADITYA PANDEY</div>
+            <div class="made-in">MADE IN INDIA</div>
+        </div>
+    </div>
 
-<div id="billSheet">
-    <!-- Header -->
-    <div class="header">
-        <div style="display: flex; gap: 15px;">
-            <div class="logo-box" id="logoContainer">
-                <img id="logoShow" src="https://via.placeholder.com/90?text=Logo">
-                <input type="file" accept="image/*" class="ignore-pdf" onchange="handleImg(this, 'logoShow', 'fb_logo')">
+    <!-- 2. LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-box">
+            <h1 style="font-weight:900; margin:0; color:var(--blue);">Fast<span>Bill</span></h1>
+            <p style="font-weight:700; color:#555;">India's No. 1 GST Billing App</p>
+            <div class="google-btn-container" style="display: flex; justify-content: center; margin-top: 30px;">
+                <div id="g_id_onload"
+                     data-client_id="46752408054-1hvaglsa212qou6isvqml4qnoeu4pneq.apps.googleusercontent.com"
+                     data-callback="handleCredentialResponse"
+                     data-auto_prompt="false">
+                </div>
+                <div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="filled_blue" data-size="large"></div>
             </div>
-            <div class="shop-info">
-                <input type="text" id="s_name" placeholder="Business Name" onkeyup="saveStore()">
-                <p><i class="fa fa-location-dot"></i> <input type="text" id="s_addr" placeholder="Address" onkeyup="saveStore()"></p>
-                <p><i class="fa fa-phone"></i> <input type="text" id="s_mob" placeholder="Mobile" onkeyup="saveStore()"></p>
+        </div>
+    </div>
+
+    <!-- 3. SETUP SCREEN -->
+    <div id="setup-screen">
+        <div class="setup-card">
+            <h2 style="font-weight:800; color: var(--blue);">Shop Setup</h2>
+            <p style="font-size: 13px; color: #666; margin-bottom: 25px;">Enter your business details once.</p>
+            <input type="text" id="set_sn" class="input-pill" placeholder="Shop Name">
+            <input type="text" id="set_sa" class="input-pill" placeholder="Shop Address">
+            <input type="text" id="set_sm" class="input-pill" placeholder="Owner Mobile">
+            <input type="file" id="set_logo" accept="image/*" class="input-pill">
+            <button class="btn-slim" style="background:var(--blue); width:100%; height:50px; border-radius:15px;" onclick="saveInitialSetup()">SAVE & START</button>
+        </div>
+    </div>
+
+    <!-- 4. MAIN APP CONTENT -->
+    <div id="main-app">
+        <header>
+            <h2 style="margin:0; font-size:24px; font-weight:800;">FastBill</h2>
+            <i class="fa-solid fa-power-off" onclick="logout()" style="cursor: pointer;"></i>
+        </header>
+
+        <div class="glass-card" id="printArea">
+            <!-- Shop Details -->
+            <div style="display:flex; gap:15px; align-items:center; margin-bottom:20px;">
+                <img id="fLogo" style="width:75px; height:75px; border-radius:15px; object-fit:contain; background:#fff; border:1px solid #eee;">
+                <div style="flex:1;">
+                    <h2 id="fName" style="margin:0; color:var(--blue); font-size:20px; font-weight:800;"></h2>
+                    <p id="fAddr" style="margin:0; font-size:11px; color:#444; font-weight:700;"></p>
+                    <p id="fMob" style="margin:0; font-size:11px; font-weight:900; color:#000;"></p>
+                </div>
+            </div>
+
+            <!-- Customer Details -->
+            <div class="glass-card" style="margin:0; padding:15px; border-radius:15px; background:rgba(255,255,255,0.5);">
+                <label style="font-size: 9px; font-weight: 900; color: var(--blue);">BILL TO:</label>
+                <input type="text" id="cn" class="input-pill" placeholder="Customer Name" style="margin:5px 0;">
+                <input type="text" id="cp" class="input-pill" placeholder="WhatsApp No." style="margin:5px 0;">
+                <input type="text" id="ca" class="input-pill" placeholder="Customer Address" style="margin:5px 0;">
+            </div>
+
+            <!-- Table -->
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Item Details</th><th>Qty</th><th style="text-align:right;">Amount</th></tr></thead>
+                    <tbody id="rows">
+                        <tr>
+                            <td><input type="text" style="width:100%; border:none; outline:none; font-weight:700; background:transparent;"></td>
+                            <td><input type="number" value="1" oninput="calc()" style="width:40px; border:none; text-align:center; background:transparent; font-weight:700;"></td>
+                            <td style="text-align:right;">₹<input type="number" value="0" oninput="calc()" style="width:80px; border:none; text-align:right; font-weight:800; background:transparent;"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="no-print" onclick="addRow()" style="background:var(--blue); color:white; border:none; padding:10px 20px; border-radius:50px; font-size:11px; font-weight:800; margin-top:15px; cursor:pointer;">+ ADD ITEM</button>
+
+            <div style="background:var(--dark); color:white; padding:20px; border-radius:20px; display:flex; justify-content:space-between; margin-top:35px; font-weight:800; font-size:22px; border:1px solid var(--red-border); box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
+                <span style="font-size:12px; opacity:0.8;">NET TOTAL</span>
+                <span>₹<span id="grandT">0.00</span></span>
             </div>
         </div>
-        <div class="app-branding">
-            <h1>FastBill</h1>
-            <span>India No. 1 Billing App</span>
-        </div>
     </div>
 
-    <!-- Client Info -->
-    <div class="bill-details">
-        <div class="bill-to">
-            <h4>BILL TO</h4>
-            <input type="text" id="c_name" placeholder="Customer Name">
-            <textarea id="c_addr" rows="2" placeholder="Address"></textarea>
-            <p style="font-size: 13px; margin-top: 5px;"><i class="fa fa-phone"></i> <input type="text" id="c_ph" placeholder="Customer Mobile" style="border:none; width: 150px; outline:none;"></p>
-        </div>
-        <div class="meta-info">
-            <div class="meta-row">Page No: <input type="text" value="01"></div>
-            <div class="meta-row">Date: <input type="date" id="date_b"></div>
-            <div class="meta-row">Due: <input type="date" id="date_d"></div>
-        </div>
+    <!-- ACTIONS -->
+    <div class="footer-actions no-print" id="acts" style="display:none;">
+        <button class="btn-slim btn-pdf" onclick="pdf()"><i class="fa fa-file-pdf"></i> SAVE PDF</button>
+        <button class="btn-slim btn-wa" onclick="wa()"><i class="fa-brands fa-whatsapp"></i> WHATSAPP</button>
     </div>
 
-    <!-- Items -->
-    <table>
-        <thead>
-            <tr>
-                <th width="50%">Description</th>
-                <th width="10%">QTY</th>
-                <th width="20%">Price</th>
-                <th width="20%" style="text-align:right;">Amount</th>
-            </tr>
-        </thead>
-        <tbody id="itemsContainer">
-            <tr class="item-row">
-                <td><input type="text" class="item-input" placeholder="Item Name"></td>
-                <td><input type="number" class="item-input qty" value="1" oninput="doCalculation()"></td>
-                <td><input type="number" class="item-input price" value="0" oninput="doCalculation()"></td>
-                <td style="text-align:right; font-weight:700;">₹ <span class="row-total">0.00</span></td>
-            </tr>
-        </tbody>
-    </table>
-    <button class="btn-add" id="addBtn" onclick="addRow()">+ Add New Item</button>
+    <nav class="bottom-nav no-print">
+        <div class="nav-item active"><i class="fa fa-house"></i><span>Home</span></div>
+        <div class="nav-item"><i class="fa fa-receipt"></i><span>New Bill</span></div>
+        <div class="nav-item"><i class="fa fa-history"></i><span>History</span></div>
+    </nav>
 
-    <!-- Summary -->
-    <div class="summary-area">
-        <div class="sum-line"><span>Total</span><span style="font-weight:700;">₹ <span id="grandT">0.00</span></span></div>
-        <div class="sum-line"><span>Paid</span><span>₹ <input type="number" id="pInput" value="0" oninput="doCalculation()" style="width:100px; text-align:right; border:none; outline:none; font-weight:700; font-size:16px;"></span></div>
-        <div class="balance-box">
-            <span>BALANCE</span>
-            <span>₹ <span id="dueT">0.00</span></span>
-        </div>
-    </div>
+    <script>
+        // --- 1. SPLASH LOGIC ---
+        window.onload = () => {
+            const vdo = document.getElementById('splashVideo');
+            
+            // Start check after 4 seconds (failsafe)
+            const backupTimer = setTimeout(checkNav, 4500);
 
-    <!-- Sign -->
-    <div class="sig-area">
-        <div class="sig-box" id="sigContainer">
-            <img id="sigShow" src="https://via.placeholder.com/160x80?text=Sign">
-            <input type="file" accept="image/*" class="ignore-pdf" onchange="handleImg(this, 'sigShow', 'fb_sig')">
-        </div>
-        <div style="font-size: 11px; font-weight: 800; margin-top: 5px;">AUTHORIZED SIGNATORY</div>
-    </div>
-</div>
-
-<div class="controls" id="footerControls">
-    <button class="btn btn-pdf" onclick="generatePDF()"><i class="fa fa-download"></i> Save PDF</button>
-    <button class="btn btn-wa" onclick="sendWhatsApp()"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
-</div>
-
-<script>
-    function updateColor(c) { document.documentElement.style.setProperty('--primary', c); localStorage.setItem('fb_c', c); }
-    function handleImg(input, target, key) {
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = e => { document.getElementById(target).src = e.target.result; localStorage.setItem(key, e.target.result); };
-            reader.readAsDataURL(input.files[0]);
-        }
-    }
-    function saveStore() {
-        localStorage.setItem('fb_sn', document.getElementById('s_name').value);
-        localStorage.setItem('fb_sa', document.getElementById('s_addr').value);
-        localStorage.setItem('fb_sm', document.getElementById('s_mob').value);
-    }
-    window.onload = () => {
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('date_b').value = today;
-        document.getElementById('date_d').value = today;
-        if(localStorage.getItem('fb_c')) updateColor(localStorage.getItem('fb_c'));
-        if(localStorage.getItem('fb_logo')) document.getElementById('logoShow').src = localStorage.getItem('fb_logo');
-        if(localStorage.getItem('fb_sig')) document.getElementById('sigShow').src = localStorage.getItem('fb_sig');
-        document.getElementById('s_name').value = localStorage.getItem('fb_sn') || "";
-        document.getElementById('s_addr').value = localStorage.getItem('fb_sa') || "";
-        document.getElementById('s_mob').value = localStorage.getItem('fb_sm') || "";
-        document.getElementById('themeInp').value = localStorage.getItem('fb_c') || "#ff5500";
-    };
-
-    function addRow() {
-        const tr = document.createElement('tr');
-        tr.className = 'item-row';
-        tr.innerHTML = `<td><input type="text" class="item-input" placeholder="Item Name"></td>
-            <td><input type="number" class="item-input qty" value="1" oninput="doCalculation()"></td>
-            <td><input type="number" class="item-input price" value="0" oninput="doCalculation()"></td>
-            <td style="text-align:right; font-weight:700;">₹ <span class="row-total">0.00</span></td>`;
-        document.getElementById('itemsContainer').appendChild(tr);
-    }
-
-    function doCalculation() {
-        let total = 0;
-        document.querySelectorAll('.item-row').forEach(row => {
-            const q = parseFloat(row.querySelector('.qty').value) || 0;
-            const p = parseFloat(row.querySelector('.price').value) || 0;
-            const sub = q * p;
-            row.querySelector('.row-total').innerText = sub.toFixed(2);
-            total += sub;
-        });
-        const paid = parseFloat(document.getElementById('pInput').value) || 0;
-        document.getElementById('grandT').innerText = total.toFixed(2);
-        document.getElementById('dueT').innerText = (total - paid).toFixed(2);
-    }
-
-    // THE ULTIMATE PDF FIX
-    function generatePDF() {
-        // 1. Force Sync all values to attributes so PDF engine sees them
-        document.querySelectorAll('input, textarea').forEach(el => el.setAttribute('value', el.value));
-        
-        // 2. Hide unwanted elements manually for the snapshot
-        const settings = document.getElementById('noPrintSettings');
-        const addBtn = document.getElementById('addBtn');
-        const controls = document.getElementById('footerControls');
-        const fileInputs = document.querySelectorAll('.ignore-pdf');
-
-        settings.classList.add('no-print');
-        addBtn.classList.add('no-print');
-        controls.classList.add('no-print');
-        fileInputs.forEach(i => i.classList.add('no-print'));
-
-        const element = document.getElementById('billSheet');
-        const opt = {
-            margin: [0.3, 0.3, 0.3, 0.3],
-            filename: 'FastBill_' + (document.getElementById('c_name').value || 'Invoice') + '.pdf',
-            image: { type: 'jpeg', quality: 1 },
-            html2canvas: { 
-                scale: 3, 
-                useCORS: true, 
-                scrollY: 0, 
-                scrollX: 0,
-                windowWidth: 800 // Critical: Forces desktop rendering logic
-            },
-            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            vdo.onended = () => {
+                clearTimeout(backupTimer);
+                checkNav();
+            };
         };
 
-        // Scroll to top to prevent clipping
-        window.scrollTo(0,0);
+        function checkNav() {
+            document.getElementById('splash').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('splash').style.display = 'none';
+                if(localStorage.getItem('fb_user')) {
+                    if(localStorage.getItem('fb_setup')) showApp();
+                    else document.getElementById('setup-screen').style.display = 'block';
+                } else {
+                    document.getElementById('login-screen').style.display = 'flex';
+                }
+            }, 800);
+        }
 
-        setTimeout(() => {
-            html2pdf().set(opt).from(element).save().then(() => {
-                // Show elements back after PDF is done
-                settings.classList.remove('no-print');
-                addBtn.classList.remove('no-print');
-                controls.classList.remove('no-print');
+        // --- 2. AUTH & SETUP ---
+        function handleCredentialResponse(response) {
+            const payload = JSON.parse(atob(response.credential.split('.')[1]));
+            localStorage.setItem('fb_user', payload.email);
+            location.reload();
+        }
+
+        function saveInitialSetup() {
+            const sn = document.getElementById('set_sn').value;
+            if(!sn) return alert("Shop Name is mandatory");
+            localStorage.setItem('fb_sn', sn);
+            localStorage.setItem('fb_sa', document.getElementById('set_sa').value);
+            localStorage.setItem('fb_sm', document.getElementById('set_sm').value);
+            const file = document.getElementById('set_logo').files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = e => { localStorage.setItem('fb_logo_img', e.target.result); localStorage.setItem('fb_setup', 'true'); location.reload(); };
+                reader.readAsDataURL(file);
+            } else { localStorage.setItem('fb_setup', 'true'); location.reload(); }
+        }
+
+        function showApp() {
+            document.getElementById('main-app').style.display = 'block';
+            document.getElementById('acts').style.display = 'flex';
+            document.getElementById('fName').innerText = localStorage.getItem('fb_sn');
+            document.getElementById('fAddr').innerText = localStorage.getItem('fb_sa');
+            document.getElementById('fMob').innerText = "Mob: " + localStorage.getItem('fb_sm');
+            if(localStorage.getItem('fb_logo_img')) document.getElementById('fLogo').src = localStorage.getItem('fb_logo_img');
+        }
+
+        // --- 3. BILLING LOGIC ---
+        function addRow() {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><input type="text" style="width:100%; border:none; outline:none; font-weight:700; background:transparent;"></td><td><input type="number" value="1" oninput="calc()" style="width:40px; border:none; text-align:center; background:transparent; font-weight:700;"></td><td style="text-align:right;">₹<input type="number" value="0" oninput="calc()" style="width:80px; border:none; text-align:right; font-weight:800; background:transparent;"></td>`;
+            document.getElementById('rows').appendChild(tr);
+        }
+
+        function calc() {
+            let t = 0;
+            document.querySelectorAll('#rows tr').forEach(r => {
+                const q = parseFloat(r.querySelectorAll('input')[1].value) || 0;
+                const p = parseFloat(r.querySelector('input[type="number"]:last-child').value) || 0;
+                t += (q * p);
             });
-        }, 500);
-    }
+            document.getElementById('grandT').innerText = t.toFixed(2);
+        }
 
-    function sendWhatsApp() {
-        const ph = document.getElementById('c_ph').value;
-        const due = document.getElementById('dueT').innerText;
-        if(!ph) return alert("Customer Number?");
-        window.open(`https://wa.me/91${ph}?text=Aapka bill taiyar hai. Balance: ₹${due}`, '_blank');
-        generatePDF();
-    }
-</script>
+        function pdf() {
+            document.querySelectorAll('input').forEach(i => i.setAttribute('value', i.value));
+            const el = document.getElementById('printArea');
+            html2pdf().set({ margin: 0.1, filename: 'Invoice.pdf', html2canvas: { scale: 3 }, jsPDF: { unit: 'in', format: 'a4' } }).from(el).save();
+        }
+
+        function wa() {
+            const ph = document.getElementById('cp').value;
+            window.open(`https://wa.me/91${ph}?text=Namaste, your bill for ₹${document.getElementById('grandT').innerText} is ready.`, '_blank');
+            pdf();
+        }
+
+        function logout() { localStorage.clear(); location.reload(); }
+    </script>
 </body>
 </html>
