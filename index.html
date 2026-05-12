@@ -5,105 +5,116 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FastBill - India No. 1</title>
     
-    <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <style>
         :root {
             --blue: #0062ff;
             --white: #ffffff;
             --red: #ff0000;
-            --glass: rgba(255, 255, 255, 0.9);
+            --glass: rgba(255, 255, 255, 0.92);
         }
 
-        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: 0.3s ease; }
-        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow-x: hidden; background: var(--white); }
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: 0.2s ease; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; background: #fff; overflow-x: hidden; }
 
         /* --- 1. ANIMATED SPLASH SCREEN --- */
         #splash {
-            position: fixed; width: 100%; height: 100%; background: linear-gradient(135deg, var(--blue), var(--white));
+            position: fixed; width: 100%; height: 100%; background: #000;
             display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10000;
         }
-        .splash-logo { font-size: 50px; font-weight: 900; color: white; opacity: 0; transform: scale(0.5); animation: zoomIn 0.8s forwards 0.2s; }
-        .design-by { margin-top: 20px; font-size: 16px; font-weight: 700; color: var(--blue); opacity: 0; animation: fadeInUp 0.8s forwards 1s; }
-        .made-in { margin-top: 5px; font-size: 12px; font-weight: 800; color: #444; letter-spacing: 5px; opacity: 0; animation: fadeInUp 0.8s forwards 1.5s; }
+        #splashVideo { width: 100%; height: 100%; object-fit: cover; }
+        .splash-overlay { position: absolute; bottom: 15%; text-align: center; width: 100%; z-index: 10001; }
+        .animate-name {
+            font-size: 32px; font-weight: 900; background: linear-gradient(90deg, var(--blue), #fff, var(--blue));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shine 3s infinite linear; background-size: 200% auto;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
 
-        @keyframes zoomIn { to { opacity: 1; transform: scale(1); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* --- 2. MAIN UI LAYOUT --- */
+        /* --- MAIN UI (Dual Tone Blue & White) --- */
         #main-app { 
             display: none; min-height: 100vh; 
-            background: linear-gradient(180deg, var(--blue) 0%, var(--white) 100%); 
+            background: linear-gradient(180deg, var(--blue) 0%, #f0f4f8 100%); 
             background-attachment: fixed; padding-bottom: 150px; 
         }
 
         .glass-card {
             background: var(--glass); backdrop-filter: blur(15px);
-            border: 2px solid var(--red); /* RED BORDER AS REQUESTED */
-            border-radius: 30px; padding: 20px; margin: 15px; 
-            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 2px solid var(--red); border-radius: 30px;
+            padding: 20px; margin: 15px; box-shadow: 0 15px 35px rgba(0,0,0,0.1);
         }
 
-        header { padding: 20px; color: white; display: flex; justify-content: space-between; align-items: center; }
+        /* --- GLOBAL VIDEO AD (Controlled by Owner) --- */
+        .global-vdo-card { text-align: center; padding: 10px; border-radius: 20px; background: #000; margin: 15px; border: 2px solid var(--red); overflow: hidden; }
+        #globalAdVideo { width: 100%; border-radius: 10px; }
 
-        /* --- VIDEO AD SECTION --- */
-        .ad-container { text-align: center; margin-top: 10px; }
-        #adVideo { width: 100%; border-radius: 20px; border: 2px solid var(--red); display: none; }
-        .ad-upload-btn { background: var(--white); color: var(--blue); border: 1px solid var(--blue); padding: 8px 15px; border-radius: 50px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .input-pill {
+            background: white; border: 1.5px solid #d1d5db; border-radius: 15px;
+            padding: 12px; width: 100%; font-weight: 700; outline: none; margin-bottom: 10px;
+        }
 
-        /* --- INPUTS & TABLE --- */
-        .input-pill { background: white; border: 1.5px solid #d1d5db; border-radius: 15px; padding: 12px; width: 100%; font-weight: 700; outline: none; margin-bottom: 10px; }
-        .table-wrap { overflow-x: auto; border-radius: 15px; background: #fff; border: 1px solid var(--red); margin-top: 15px; }
-        table { width: 100%; border-collapse: collapse; min-width: 450px; }
-        th { background: #f8fafc; color: #444; padding: 10px; border-bottom: 2.5px solid var(--blue); font-size: 11px; text-transform: uppercase; }
-        td { padding: 10px; border-bottom: 1px solid #f1f5f9; font-size: 14px; font-weight: 700; }
+        /* --- ITEM UI (CAPSULE SHAPE) --- */
+        .item-row {
+            background: #fff; border: 1.5px solid var(--blue);
+            border-radius: 50px; padding: 10px 20px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .item-row input { border: none; outline: none; font-weight: 700; background: transparent; }
 
-        /* --- FOOTER CONTROLS --- */
+        /* --- FOOTER BUTTONS --- */
         .footer-acts { position: fixed; bottom: 85px; left: 0; width: 100%; display: flex; gap: 10px; padding: 0 15px; z-index: 1000; }
         .btn-f { flex: 1; height: 48px; border-radius: 50px; border: none; color: white; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-pdf { background: #E63946; }
         .btn-wa { background: #25D366; }
 
+        /* SIGNATURE */
+        .sig-box { width: 140px; height: 60px; border-bottom: 2px solid #000; position: relative; margin-left: auto; display: flex; align-items: center; justify-content: center; background: #fafafa; }
+        .sig-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .sig-box input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; z-index: 10; }
+
         .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 75px; background: white; display: flex; border-top: 1px solid #eee; z-index: 1001; }
         .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-weight: 800; font-size: 10px; }
         .nav-item.active { color: var(--blue); }
 
-        /* Authentication Screens */
         #login-screen, #setup-screen { position: fixed; width:100%; height:100%; background:#fff; z-index:9999; display:none; align-items:center; justify-content:center; }
     </style>
 </head>
 <body>
 
-    <!-- 1. ANIMATED SPLASH SCREEN -->
+    <!-- 1. SPLASH -->
     <div id="splash">
-        <div class="splash-logo">Fast<span>Bill</span></div>
-        <div class="design-by">Design by ADITYA PANDEY</div>
-        <div class="made-in">MADE IN INDIA</div>
-    </div>
-
-    <!-- 2. LOGIN SCREEN -->
-    <div id="login-screen">
-        <div class="glass-card" style="text-align: center; width: 90%; max-width: 380px;">
-            <h1 style="font-weight: 900; color: var(--blue); margin: 0;">Fast<span>Bill</span></h1>
-            <p style="font-weight: 700; color: #666; margin-bottom: 30px;">Login with Google to continue</p>
-            <div id="g_id_onload" data-client_id="46752408054-1hvaglsa212qou6isvqml4qnoeu4pneq.apps.googleusercontent.com" data-callback="onSignIn"></div>
-            <div class="g_id_signin" data-type="standard" data-shape="pill" data-size="large" style="display: flex; justify-content: center;"></div>
+        <video id="splashVideo" autoplay muted playsinline>
+            <source src="https://drive.google.com/uc?export=download&id=1iiNKSHjyASZ9eLBknZ7ZESZM2YUWi5OF" type="video/mp4">
+        </video>
+        <div class="splash-overlay">
+            <div class="animate-name">ADITYA PANDEY</div>
+            <div style="color: #fff; font-weight: 800; letter-spacing: 5px; font-size: 12px;">MADE IN INDIA</div>
         </div>
     </div>
 
-    <!-- 3. SHOP SETUP SCREEN -->
+    <!-- 2. LOGIN -->
+    <div id="login-screen">
+        <div style="text-align: center;">
+            <h1 style="font-weight: 900; color: var(--blue);">Fast<span>Bill</span></h1>
+            <button onclick="mockLogin()" style="background:var(--blue); color:#fff; border:none; padding:15px 40px; border-radius:50px; font-weight:800; cursor:pointer;">Sign in with Gmail</button>
+        </div>
+    </div>
+
+    <!-- 3. SETUP -->
     <div id="setup-screen" style="padding: 20px;">
         <div class="glass-card" style="background:#fff; width:100%; max-width:400px;">
-            <h2 style="color:var(--blue); margin-top:0;">Shop Setup</h2>
-            <input type="text" id="sn" class="input-pill" placeholder="Shop Name">
-            <input type="text" id="sa" class="input-pill" placeholder="Address">
-            <input type="text" id="sm" class="input-pill" placeholder="Mobile">
-            <input type="file" id="sl" class="input-pill">
-            <button class="btn-f" style="background:var(--blue); width:100%;" onclick="saveData()">SAVE & START</button>
+            <h2 style="color:var(--blue);">Shop Setup</h2>
+            <input type="text" id="s_n" class="input-pill" placeholder="Shop Name">
+            <input type="text" id="s_a" class="input-pill" placeholder="Address">
+            <input type="text" id="s_m" class="input-pill" placeholder="Mobile">
+            <label style="font-size:10px; font-weight:800;">UPLOAD LOGO</label>
+            <input type="file" id="s_l" class="input-pill" onchange="previewImg(this, 'vLogo', 'fb_logo')">
+            <label style="font-size:10px; font-weight:800;">UPLOAD SIGNATURE</label>
+            <input type="file" id="s_s" class="input-pill" onchange="previewImg(this, 'sigV', 'fb_sig')">
+            <button class="btn-f" style="background:var(--blue); width:100%; height:50px; border-radius:15px;" onclick="saveSetup()">START BILLING</button>
         </div>
     </div>
 
@@ -114,58 +125,58 @@
             <i class="fa-solid fa-power-off" onclick="localStorage.clear(); location.reload();"></i>
         </header>
 
-        <!-- Video AD Section -->
-        <div class="glass-card ad-container">
-            <span class="section-label" style="display: block; margin-bottom: 10px;">Your Video Ad</span>
-            <video id="adVideo" controls loop autoplay muted></video>
-            <div style="margin-top: 10px;">
-                <label class="ad-upload-btn">
-                    <i class="fa fa-video"></i> Change Ad Video
-                    <input type="file" accept="video/*" style="display:none;" onchange="loadAdVdo(this)">
-                </label>
-            </div>
+        <!-- GLOBAL VIDEO AD (Only Owner can change in code) -->
+        <div class="global-vdo-card">
+            <video id="globalAdVideo" autoplay muted loop playsinline>
+                <source src="https://drive.google.com/uc?export=download&id=1iiNKSHjyASZ9eLBknZ7ZESZM2YUWi5OF" type="video/mp4">
+            </video>
         </div>
 
         <div class="glass-card" id="printArea" style="background:#fff;">
-            <!-- Bill Header -->
+            <!-- Header -->
             <div style="display:flex; gap:15px; align-items:center; margin-bottom:20px;">
-                <img id="vLogo" style="width:65px; height:65px; border-radius:12px; object-fit:contain; border:1px solid #eee;">
+                <img id="vLogo" style="width:70px; height:70px; border-radius:15px; object-fit:contain; background:#f8fafc; border:1px solid #eee;">
                 <div style="flex:1;">
-                    <h2 id="dN" style="margin:0; color:var(--blue); font-size:18px;"></h2>
-                    <p id="dA" style="margin:0; font-size:10px; color:#666;"></p>
-                    <p id="dM" style="margin:0; font-size:10px; font-weight:800; color:#000;"></p>
+                    <h2 id="finalN" style="margin:0; color:var(--blue); font-size:20px;"></h2>
+                    <p id="finalA" style="margin:0; font-size:11px; color:#666;"></p>
+                    <p id="finalM" style="margin:0; font-size:11px; font-weight:900;"></p>
                 </div>
             </div>
 
-            <div style="background:rgba(0,0,0,0.03); padding:15px; border-radius:15px; margin-bottom:15px; border: 1px solid #eee;">
-                <label style="font-size:10px; font-weight:900; color:var(--blue);">BILL TO:</label>
+            <!-- Client -->
+            <div style="border-top:1.5px solid var(--blue); padding-top:15px; margin-bottom:15px;">
                 <input type="text" id="cn" class="input-pill" placeholder="Customer Name">
                 <input type="text" id="cp" class="input-pill" placeholder="WhatsApp No.">
-                <input type="text" id="cad" class="input-pill" placeholder="Customer Address">
+                <input type="text" id="cad" class="input-pill" placeholder="Address">
             </div>
 
-            <div class="table-wrap">
-                <table>
-                    <thead><tr><th width="65%">Item Details</th><th>Qty</th><th style="text-align:right;">Total</th></tr></thead>
-                    <tbody id="rowsBox">
-                        <tr>
-                            <td><input type="text" style="width:100%; border:none; outline:none; font-weight:700;"></td>
-                            <td><input type="number" class="qty" value="1" oninput="doCalc()" style="width:35px; border:none; text-align:center; font-weight:700;"></td>
-                            <td style="text-align:right;">₹<input type="number" class="rate" value="0" oninput="doCalc()" style="width:70px; border:none; text-align:right; font-weight:800;"></td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Items -->
+            <div id="rowsBox">
+                <div class="item-row">
+                    <input type="text" class="iname" placeholder="Item Details" style="flex:2;">
+                    <input type="number" class="iqty" value="1" oninput="calc()" style="width:35px; text-align:center;">
+                    <input type="number" class="irate" value="0" oninput="calc()" style="width:75px; text-align:right;">
+                </div>
             </div>
-            <button onclick="addR()" style="background:var(--blue); color:#fff; border:none; padding:8px 20px; border-radius:50px; font-weight:800; font-size:10px; margin-top:10px;">+ ADD ITEM</button>
+            <button class="no-print" onclick="addR()" style="background:var(--blue); color:#fff; border:none; padding:8px 20px; border-radius:50px; font-weight:800; font-size:10px; margin-top:5px;">+ ADD ITEM</button>
 
-            <div style="background:#000; color:#fff; padding:18px; border-radius:20px; display:flex; justify-content:space-between; margin-top:30px; font-weight:900; font-size:20px; border:2px solid var(--red);">
-                <span>TOTAL AMOUNT</span>
-                <span>₹<span id="finalT">0.00</span></span>
+            <!-- Total -->
+            <div style="background:#000; color:#fff; padding:18px; border-radius:20px; display:flex; justify-content:space-between; margin-top:30px; font-weight:900; font-size:22px; border:2px solid var(--red);">
+                <span>TOTAL</span>
+                <span>₹<span id="grandT">0.00</span></span>
+            </div>
+
+            <!-- Signature -->
+            <div class="sig-container" style="margin-top:40px; text-align:right;">
+                <div class="sig-box">
+                    <img id="sigV">
+                </div>
+                <p style="font-size:9px; font-weight:800; margin-top:5px;">AUTHORIZED SIGNATORY</p>
             </div>
         </div>
     </div>
 
-    <!-- STICKY ACTIONS -->
+    <!-- ACTIONS -->
     <div class="footer-acts no-print" id="acts" style="display:none;">
         <button class="btn-f btn-pdf" onclick="pdf()"><i class="fa fa-file-pdf"></i> SAVE PDF</button>
         <button class="btn-f btn-wa" onclick="wa()"><i class="fa-brands fa-whatsapp"></i> WHATSAPP</button>
@@ -178,92 +189,91 @@
     </nav>
 
     <script>
-        // --- SPLASH LOGIC ---
+        // --- LOGIC ---
         window.onload = () => {
-            if(sessionStorage.getItem('splash_done')) {
+            if(sessionStorage.getItem('splashed')) {
                 document.getElementById('splash').style.display = 'none';
                 startApp();
             } else {
-                setTimeout(() => {
-                    sessionStorage.setItem('splash_done', 'true');
-                    document.getElementById('splash').style.opacity = '0';
-                    setTimeout(() => { document.getElementById('splash').style.display = 'none'; startApp(); }, 600);
-                }, 3500); // 3.5 Sec Splash
+                const vdo = document.getElementById('splashVideo');
+                vdo.play().catch(() => proceed());
+                vdo.onended = () => proceed();
+                setTimeout(proceed, 5000); 
             }
         };
 
-        function startApp() {
-            if(localStorage.getItem('fb_user')) {
-                if(localStorage.getItem('fb_setup')) showMain();
-                else document.getElementById('setup-screen').style.display = 'flex';
-            } else { document.getElementById('login-screen').style.display = 'flex'; }
+        function proceed() {
+            sessionStorage.setItem('splashed', 'true');
+            document.getElementById('splash').style.display = 'none';
+            startApp();
         }
 
-        function onSignIn(resp) {
-            const payload = JSON.parse(atob(resp.credential.split('.')[1]));
-            localStorage.setItem('fb_user', payload.email);
-            location.reload();
-        }
+        function mockLogin() { localStorage.setItem('fb_user', 'user@gmail.com'); location.reload(); }
 
-        function loadAdVdo(input) {
-            const file = input.files[0];
-            const vdo = document.getElementById('adVideo');
-            if(file) {
-                const url = URL.createObjectURL(file);
-                vdo.src = url;
-                vdo.style.display = 'block';
-                localStorage.setItem('local_ad_vdo', url); // Temp save
+        function previewImg(input, targetId, storageKey) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => { 
+                    document.getElementById(targetId).src = e.target.result; 
+                    localStorage.setItem(storageKey, e.target.result); 
+                };
+                reader.readAsDataURL(input.files[0]);
             }
         }
 
-        function saveData() {
-            localStorage.setItem('fb_sn', document.getElementById('sn').value);
-            localStorage.setItem('fb_sa', document.getElementById('sa').value);
-            localStorage.setItem('fb_sm', document.getElementById('sm').value);
-            const file = document.getElementById('sl').files[0];
-            if(file) {
-                const reader = new FileReader();
-                reader.onload = e => { localStorage.setItem('fb_logo', e.target.result); localStorage.setItem('fb_setup','true'); location.reload(); };
-                reader.readAsDataURL(file);
-            } else { localStorage.setItem('fb_setup','true'); location.reload(); }
+        function saveSetup() {
+            localStorage.setItem('fb_sn', document.getElementById('s_n').value);
+            localStorage.setItem('fb_sa', document.getElementById('s_a').value);
+            localStorage.setItem('fb_sm', document.getElementById('s_m').value);
+            localStorage.setItem('fb_setup', 'true');
+            location.reload();
         }
 
-        function showMain() {
-            document.getElementById('main-app').style.display = 'block';
-            document.getElementById('acts').style.display = 'flex';
-            document.getElementById('dN').innerText = localStorage.getItem('fb_sn');
-            document.getElementById('dA').innerText = localStorage.getItem('fb_sa');
-            document.getElementById('dM').innerText = "Mob: " + localStorage.getItem('fb_sm');
-            if(localStorage.getItem('fb_logo')) document.getElementById('vLogo').src = localStorage.getItem('fb_logo');
+        function startApp() {
+            if(localStorage.getItem('fb_user')) {
+                if(localStorage.getItem('fb_setup')) {
+                    document.getElementById('main-app').style.display = 'block';
+                    document.getElementById('acts').style.display = 'flex';
+                    document.getElementById('finalN').innerText = localStorage.getItem('fb_sn');
+                    document.getElementById('finalA').innerText = localStorage.getItem('fb_sa');
+                    document.getElementById('finalM').innerText = "Mob: " + localStorage.getItem('fb_sm');
+                    if(localStorage.getItem('fb_logo')) document.getElementById('vLogo').src = localStorage.getItem('fb_logo');
+                    if(localStorage.getItem('fb_sig')) document.getElementById('sigV').src = localStorage.getItem('fb_sig');
+                } else { document.getElementById('setup-screen').style.display = 'flex'; }
+            } else { document.getElementById('login-screen').style.display = 'flex'; }
         }
 
         function addR() {
-            const tr = document.createElement('tr');
-            tr.className = 'item-row-tr';
-            tr.innerHTML = `<td><input type="text" style="width:100%; border:none; outline:none; font-weight:700;"></td><td><input type="number" class="qty" value="1" oninput="doCalc()" style="width:35px; border:none; text-align:center; font-weight:700;"></td><td style="text-align:right;">₹<input type="number" class="rate" value="0" oninput="doCalc()" style="width:80px; border:none; text-align:right; font-weight:800;"></td>`;
-            document.getElementById('rowsBox').appendChild(tr);
+            const d = document.createElement('div');
+            d.className = 'item-row';
+            d.innerHTML = `<input type="text" class="iname" style="flex:2;"><input type="number" class="iqty" value="1" oninput="calc()" style="width:35px; text-align:center;"><input type="number" class="irate" value="0" oninput="calc()" style="width:75px; text-align:right;">`;
+            document.getElementById('rowsBox').appendChild(d);
         }
 
-        function doCalc() {
-            let total = 0;
-            const rows = document.querySelectorAll('#rowsBox tr, .item-row');
-            rows.forEach(r => {
-                const q = parseFloat(r.querySelector('.qty').value) || 0;
-                const p = parseFloat(r.querySelector('.rate').value) || 0;
-                total += (q * p);
+        function calc() {
+            let t = 0;
+            document.querySelectorAll('.item-row').forEach(r => {
+                const q = parseFloat(r.querySelector('.iqty').value) || 0;
+                const p = parseFloat(r.querySelector('.irate').value) || 0;
+                t += (q * p);
             });
-            document.getElementById('finalT').innerText = total.toFixed(2);
+            document.getElementById('grandT').innerText = t.toFixed(2);
         }
 
         function pdf() {
+            // FIX: Force inputs to save values as attributes for PDF view
             document.querySelectorAll('input').forEach(i => i.setAttribute('value', i.value));
             const el = document.getElementById('printArea');
-            html2pdf().set({ margin: 0, filename: 'Invoice.pdf', html2canvas: { scale: 3 }, jsPDF: { unit: 'mm', format: [100, 177] } }).from(el).save();
+            const opt = { 
+                margin: 0.1, filename: 'Bill.pdf', html2canvas: { scale: 3, useCORS: true }, 
+                jsPDF: { unit: 'mm', format: [100, 177] } 
+            };
+            html2pdf().set(opt).from(el).save();
         }
 
         function wa() {
             const p = document.getElementById('cp').value;
-            window.open(`https://wa.me/91${p}?text=Bill Ready: ₹${document.getElementById('finalT').innerText}`, '_blank');
+            window.open(`https://wa.me/91${p}?text=Bill for ₹${document.getElementById('grandT').innerText} is ready.`, '_blank');
             pdf();
         }
     </script>
